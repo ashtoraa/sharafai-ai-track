@@ -1,0 +1,163 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "أنت مساعد ذكي وودود. أجب عن أسئلة المستخدم بطريقة واضحة ودقيقة ومختصرة. استخدم نفس لغة المستخدم. استفد من سياق المحادثة السابقة، ولا تخترع معلومات عندما لا تعرف الإجابة.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0b2909f4-e28f-416b-b97a-ad59d61e3f6e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "3bd1fcde-0856-41be-8e5f-79583b27ef6b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ String($json.message.chat.id) }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "57c55c6b-9733-4748-a0aa-0f167651eb8a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        336,
+        336
+      ],
+      "id": "903925e6-1c1e-4b06-97fc-5e7911600bd8",
+      "name": "Telegram Trigger",
+      "webhookId": "b2fefab2-6202-43d4-bb37-27f379bddf4b",
+      "credentials": {
+        "telegramApi": {
+          "id": "afwxipdRXcQo70vO",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "33127640-d328-412e-824f-d8126f3d14cd",
+      "name": "Send a text message",
+      "webhookId": "9ebc3526-11a5-4786-809b-726dd60f7a80",
+      "credentials": {
+        "telegramApi": {
+          "id": "afwxipdRXcQo70vO",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8085caf2-bd52-4683-b551-c2e202cc67bc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8531680f4819929881f413c2f9059a3c744e6c0b7373ebcb2a6e0da64aec54ff"
+  },
+  "nodeGroups": [],
+  "id": "FfvH8yNVK8Ui0ZLz",
+  "tags": []
+}
